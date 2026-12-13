@@ -490,7 +490,7 @@ impl H264VkDecoder {
     ///
     /// Honours [`CodecParameters::device_index`] (`unwrap_or(0)`) by
     /// capturing the requested index here; the index is consumed when
-    /// the heavy [`DecoderState`] is lazily constructed on the first
+    /// the heavy `DecoderState` is lazily constructed on the first
     /// SPS+PPS NAL pair. `device_index` is interpreted against the
     /// **same filter** [`crate::engine_info`] applies — every physical
     /// device whose type is `Discrete` / `Integrated` / `Virtual` GPU
