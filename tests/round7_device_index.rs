@@ -28,7 +28,7 @@
 //! we're asserting — that the right physical device was bound to
 //! before the submit ever happens).
 
-#![cfg(any(target_os = "linux", target_os = "windows"))]
+#![cfg(any(target_os = "linux", target_os = "fullrust", target_os = "windows"))]
 #![cfg(feature = "registry")]
 
 use std::path::PathBuf;

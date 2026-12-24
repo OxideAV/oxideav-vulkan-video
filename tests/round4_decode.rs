@@ -23,7 +23,7 @@
 //! survives, the test fails loudly with the signal number, and the
 //! exact misuse pattern that re-emerged is easier to track down.
 
-#![cfg(any(target_os = "linux", target_os = "windows"))]
+#![cfg(any(target_os = "linux", target_os = "fullrust", target_os = "windows"))]
 
 use std::path::PathBuf;
 use std::process::Command;

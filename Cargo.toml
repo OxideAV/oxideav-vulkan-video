@@ -23,8 +23,8 @@ oxideav-core = { version = "0.1", optional = true }
 # different loading story; the entire crate body is gated to
 # `cfg(any(target_os = "linux", target_os = "windows"))` and compiles
 # to an empty rlib elsewhere.
-[target.'cfg(any(target_os = "linux", target_os = "windows"))'.dependencies]
-dlsym = "0.0.2"
+[target.'cfg(any(target_os = "linux", target_os = "fullrust", target_os = "windows"))'.dependencies]
+dlsym = "0.2.1"
 # Shared H.264 / HEVC / AV1 minimal parser used to extract SPS / PPS /
 # slice-header fields before populating `StdVideoH264*` structs for the
 # Vulkan video session parameters. The bitstream crate has no target
@@ -55,3 +55,6 @@ registry = ["dep:oxideav-core", "dep:linkme"]
 name = "round4_decode_helper"
 path = "tests/bin/round4_decode_helper.rs"
 required-features = ["registry"]
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("fullrust"))'] }

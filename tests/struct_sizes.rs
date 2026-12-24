@@ -1,5 +1,5 @@
 //! Verify Rust struct sizes match the C ABI from `vulkan_video_codec_h264std.h`.
-#![cfg(any(target_os = "linux", target_os = "windows"))]
+#![cfg(any(target_os = "linux", target_os = "fullrust", target_os = "windows"))]
 
 use oxideav_vulkan_video::sys::*;
 

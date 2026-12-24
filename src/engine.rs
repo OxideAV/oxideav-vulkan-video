@@ -40,7 +40,7 @@
 //! it many times per process; each call opens its own
 //! [`crate::Instance`] and drops it on return.
 
-#![cfg(any(target_os = "linux", target_os = "windows"))]
+#![cfg(any(target_os = "linux", target_os = "fullrust", target_os = "windows"))]
 #![cfg(feature = "registry")]
 
 use oxideav_core::{HwCodecCaps, HwDeviceInfo};

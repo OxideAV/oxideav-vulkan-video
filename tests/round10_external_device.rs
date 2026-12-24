@@ -21,7 +21,7 @@
 //! * The imported handles survive the decoder's `Drop` — the test
 //!   keeps using the application-owned `Device` afterwards.
 
-#![cfg(any(target_os = "linux", target_os = "windows"))]
+#![cfg(any(target_os = "linux", target_os = "fullrust", target_os = "windows"))]
 #![cfg(feature = "registry")]
 
 use std::path::PathBuf;

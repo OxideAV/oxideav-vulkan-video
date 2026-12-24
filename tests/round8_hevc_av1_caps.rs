@@ -8,7 +8,7 @@
 //! extension, the test skips that codec — Round 8 lands the query
 //! plumbing, not a hardware requirement.
 
-#![cfg(any(target_os = "linux", target_os = "windows"))]
+#![cfg(any(target_os = "linux", target_os = "fullrust", target_os = "windows"))]
 
 use oxideav_vulkan_video::{
     Instance, PhysicalDevice, query_video_decode_av1_capabilities,

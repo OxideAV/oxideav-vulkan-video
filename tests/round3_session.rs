@@ -5,7 +5,7 @@
 //! is reachable. On the dev box (NVIDIA RTX 5080, driver 580+) every
 //! test should pass.
 
-#![cfg(any(target_os = "linux", target_os = "windows"))]
+#![cfg(any(target_os = "linux", target_os = "fullrust", target_os = "windows"))]
 
 use oxideav_vulkan_video::{
     Device, Instance, PhysicalDevice, VideoSession,

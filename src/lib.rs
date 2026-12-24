@@ -1,4 +1,4 @@
-#![cfg(any(target_os = "linux", target_os = "windows"))]
+#![cfg(any(target_os = "linux", target_os = "fullrust", target_os = "windows"))]
 //! Vulkan Video hardware decode/encode bridge (Linux + Windows).
 //!
 //! This crate is a **runtime-loaded** bridge to the Vulkan loader:

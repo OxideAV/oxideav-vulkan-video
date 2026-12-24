@@ -9,7 +9,7 @@
 //! On the dev box we expect every test to pass — the NVIDIA RTX 5080
 //! advertises decode_h264 / decode_h265 / decode_av1.
 
-#![cfg(any(target_os = "linux", target_os = "windows"))]
+#![cfg(any(target_os = "linux", target_os = "fullrust", target_os = "windows"))]
 
 use oxideav_vulkan_video::{
     Instance,

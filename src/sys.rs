@@ -2115,7 +2115,7 @@ pub fn framework() -> Result<&'static FrameworkSmoke, &'static str> {
 /// loader and by every distro package). Windows uses `vulkan-1.dll`
 /// (the standard filename installed by the Vulkan SDK, by GPU
 /// drivers, and by Windows itself on recent builds).
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "fullrust"))]
 const VULKAN_LIBRARY: &str = "libvulkan.so.1";
 #[cfg(target_os = "windows")]
 const VULKAN_LIBRARY: &str = "vulkan-1.dll";

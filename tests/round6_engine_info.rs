@@ -5,7 +5,7 @@
 //! function returns `vec![]` and the test logs and exits without
 //! failing.
 
-#![cfg(any(target_os = "linux", target_os = "windows"))]
+#![cfg(any(target_os = "linux", target_os = "fullrust", target_os = "windows"))]
 #![cfg(feature = "registry")]
 
 #[test]
