@@ -2163,6 +2163,30 @@ unsafe fn resolve<T: dlsym::SymbolType>(lib: &Library, name: &CStr) -> Result<T,
     Ok(unsafe { sym.into_inner() })
 }
 
+/// Makes a function pointer that the Vulkan loader or a driver returned
+/// at run time (through `vkGetInstanceProcAddr` / `vkGetDeviceProcAddr`)
+/// callable from this program.
+///
+/// In a static fullrust binary such a raw pointer jumps straight into
+/// foreign code with the program's own thread pointer, and the first libc
+/// call in the driver crashes. [`Library::wrap`] routes it through the same
+/// trampoline as an exported symbol. On other targets it returns `f`
+/// unchanged, and so it does when the loader was never opened here (an
+/// application-supplied `vkGetInstanceProcAddr`).
+///
+/// # Safety
+///
+/// `f` must be a function of type `F` that stays valid while the loader
+/// is loaded; the loader stays loaded for the life of the process.
+pub(crate) unsafe fn adopt<F: dlsym::SymbolType + Copy>(f: F) -> dlsym::Result<F> {
+    let Ok(vt) = vtable() else {
+        return Ok(f);
+    };
+    // SAFETY: forwarded to the caller; `vt` is `'static`, so the loader
+    // outlives the returned pointer.
+    unsafe { vt._libvulkan.wrap(f) }.map(|sym| unsafe { sym.into_inner() })
+}
+
 fn open(path: &str) -> Result<Library, String> {
     // SAFETY: dlopen / LoadLibrary on a soname with no init callbacks;
     // equivalent to a normal program startup load.

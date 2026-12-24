@@ -411,7 +411,7 @@ impl InstanceFns {
 /// # Safety
 /// Caller is responsible for `Fp` matching the spec-declared signature
 /// of the function being resolved.
-unsafe fn load_fn<Fp: Copy>(
+unsafe fn load_fn<Fp: dlsym::SymbolType + Copy>(
     get_proc: sys::FnVkGetInstanceProcAddr,
     instance: VkInstance,
     name: &'static [u8],
@@ -429,7 +429,9 @@ unsafe fn load_fn<Fp: Copy>(
     let f = raw.ok_or(VkError::MissingFunction(static_name))?;
     // SAFETY: caller documents that Fp matches the function being
     // resolved; sizes are checked at compile time.
-    Ok(unsafe { std::mem::transmute_copy::<unsafe extern "C" fn(), Fp>(&f) })
+    let f = unsafe { std::mem::transmute_copy::<unsafe extern "C" fn(), Fp>(&f) };
+    // SAFETY: `f` is a loader-returned function of type `Fp`.
+    unsafe { sys::adopt(f) }.map_err(|_| VkError::MissingFunction(static_name))
 }
 
 /// Like [`load_fn`] but returns `None` when `vkGetInstanceProcAddr`
@@ -438,7 +440,7 @@ unsafe fn load_fn<Fp: Copy>(
 ///
 /// # Safety
 /// Same `Fp`-shape contract as [`load_fn`].
-unsafe fn load_fn_optional<Fp: Copy>(
+unsafe fn load_fn_optional<Fp: dlsym::SymbolType + Copy>(
     get_proc: sys::FnVkGetInstanceProcAddr,
     instance: VkInstance,
     name: &'static [u8],
@@ -449,7 +451,9 @@ unsafe fn load_fn_optional<Fp: Copy>(
     let raw = unsafe { get_proc(instance, name.as_ptr() as *const c_char) };
     let f = raw?;
     // SAFETY: caller documents `Fp` matches the resolved function.
-    Some(unsafe { std::mem::transmute_copy::<unsafe extern "C" fn(), Fp>(&f) })
+    let f = unsafe { std::mem::transmute_copy::<unsafe extern "C" fn(), Fp>(&f) };
+    // SAFETY: `f` is a loader-returned function of type `Fp`.
+    unsafe { sys::adopt(f) }.ok()
 }
 
 /// Crate-internal helper: resolve a device-level entry through
@@ -459,7 +463,7 @@ unsafe fn load_fn_optional<Fp: Copy>(
 /// # Safety
 /// `Fp` must match the spec-declared signature of `name`. `name` must
 /// be NUL-terminated.
-pub(crate) unsafe fn load_device_fn<Fp: Copy>(
+pub(crate) unsafe fn load_device_fn<Fp: dlsym::SymbolType + Copy>(
     get_proc: sys::FnVkGetDeviceProcAddr,
     device: sys::VkDevice,
     name: &'static [u8],
@@ -474,5 +478,7 @@ pub(crate) unsafe fn load_device_fn<Fp: Copy>(
     let raw = unsafe { get_proc(device, name.as_ptr() as *const c_char) };
     let f = raw.ok_or(VkError::MissingFunction(static_name))?;
     // SAFETY: caller documents that `Fp` matches the resolved function.
-    Ok(unsafe { std::mem::transmute_copy::<unsafe extern "C" fn(), Fp>(&f) })
+    let f = unsafe { std::mem::transmute_copy::<unsafe extern "C" fn(), Fp>(&f) };
+    // SAFETY: `f` is a driver-returned function of type `Fp`.
+    unsafe { sys::adopt(f) }.map_err(|_| VkError::MissingFunction(static_name))
 }
